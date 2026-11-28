@@ -1,0 +1,1 @@
+{"updated_at": 1795835389.3187032, "steps": 15360, "total_steps": 15000, "percent": 102.4, "fps": 19.767144072365756, "elapsed_sec": 777.0470000000205, "eta_sec": 0.0, "finished": true, "episodes": 50, "ep_rew_mean": -6.612800599999999, "ep_len_mean": 302.1, "win_rate_recent": 0.0, "wins": 0, "deaths": 49, "timeouts": 1, "hp_scale": 0.9904999999999999}

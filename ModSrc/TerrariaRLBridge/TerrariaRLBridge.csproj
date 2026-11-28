@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Terraria RL Bridge - tModLoader mod.
+    tMLMod.targets is imported straight from the installed tModLoader so this
+    project can be built from anywhere (no ModSources mirror needed):
+      dotnet build ModSrc/TerrariaRLBridge/TerrariaRLBridge.csproj
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>TerrariaRLBridge</AssemblyName>
+    <RootNamespace>TerrariaRLBridge</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <TerrariaRlModPath>D:\Steam\steamapps\common\tModLoader\tMLMod.targets</TerrariaRlModPath>
+  </PropertyGroup>
+
+  <Import Project="$(TerrariaRlModPath)" />
+
+</Project>
