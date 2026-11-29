@@ -13,7 +13,7 @@
 
 | | **旧项目（参考，冻结）** | **新项目（本计划执行地）** |
 |---|---|---|
-| 位置 | `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` | **`F:\terraria-sim\`**（F 盘；若实际目录不同，请全文替换） |
+| 位置 | `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` | **`F:\dshworkspace\terraria-sim\`**（F 盘；正式路径） |
 | 远端 | https://github.com/Youshuizhikon/terraria-rl | 独立新仓库（可稍后创建），**不向旧仓库推送** |
 | 状态 | **只读参考**：真机管线 + 14 轮训练 + 报告已固化并公开 | 活跃开发（模拟器阶段） |
 | 可以做什么 | 读代码/文档/数据；把需要的文件**复制**出来 | 任意修改 |
@@ -23,15 +23,15 @@
 
 ### 0.2 路径约定
 
-- 新项目根目录：`F:\terraria-sim\`（本文所有相对路径都相对它）
-- 复制来源：旧仓库，或直接 `git clone https://github.com/Youshuizhikon/terraria-rl F:\terraria-sim`
-- 运行时数据：`F:\terraria-sim\data\recordings\`（**不入库**，已 gitignore）
+- 新项目根目录：`F:\dshworkspace\terraria-sim\`（本文所有相对路径都相对它）
+- 复制来源：旧仓库，或直接 `git clone https://github.com/Youshuizhikon/terraria-rl F:\dshworkspace\terraria-sim`
+- 运行时数据：`F:\dshworkspace\terraria-sim\data\recordings\`（**不入库**，已 gitignore）
 - 游戏侧路径与盘符无关：tModLoader 仍读 `%USERPROFILE%\Documents\My Games\Terraria\tModLoader\`
 
 ### 0.3 新项目目录结构（建议）
 
 ```
-F:\terraria-sim\
+F:\dshworkspace\terraria-sim\
 ├── README.md
 ├── PROVENANCE.md          # 每个复制文件的来源 commit 与改动说明（必须维护）
 ├── docs\                  # 复制 PROTOCOL.md / TRAINING.md / SIMULATOR_PLAN.md；新增 sim_calibration.md
@@ -58,7 +58,7 @@ F:\terraria-sim\
 
 ### 0.5 新会话开场指令（复制这段）
 
-> 读 `docs/SIMULATOR_PLAN.md`，从 Phase 0 开始执行。新项目根目录 `F:\terraria-sim\`（F 盘，独立项目）。旧项目 `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` 与 https://github.com/Youshuizhikon/terraria-rl 只作为**只读参考**：可以读、可以复制文件，但**不要修改、不要构建、不要提交旧项目**。先做 Phase 0 的 record 命令与 trace 数据格式；每个 Phase 通过门禁后再进入下一阶段。
+> 读 `docs/SIMULATOR_PLAN.md`，从 Phase 0 开始执行。新项目根目录 `F:\dshworkspace\terraria-sim\`（F 盘，独立项目）。旧项目 `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` 与 https://github.com/Youshuizhikon/terraria-rl 只作为**只读参考**：可以读、可以复制文件，但**不要修改、不要构建、不要提交旧项目**。先做 Phase 0 的 record 命令与 trace 数据格式；每个 Phase 通过门禁后再进入下一阶段。
 
 ### 0.6 硬约束（不要违反）
 
@@ -122,7 +122,7 @@ F:\terraria-sim\
 
 ### 2.1 关键文件
 
-> 下表列的是**旧项目（只读参考）**里的文件；新项目按 §0.4 **复制**需要的部分到 `F:\terraria-sim\`，并在 `PROVENANCE.md` 登记。
+> 下表列的是**旧项目（只读参考）**里的文件；新项目按 §0.4 **复制**需要的部分到 `F:\dshworkspace\terraria-sim\`，并在 `PROVENANCE.md` 登记。
 
 | 文件 | 作用 | 模拟器阶段要不要改 |
 |---|---|---|
@@ -236,7 +236,7 @@ data/recordings/           # gitignore：*.jsonl + meta.json
 
 ### 4.2 模组改动（`RlSession.cs`）
 
-> ⚠️ 这里的改动做在**新项目自己的模组副本**里（`F:\terraria-sim\mod\`，建议把命名空间改成 `TerrariaRLSimBridge`、`build.txt` 里的内部名同步改掉，生成 `TerrariaRLSimBridge.tmod`），不要动旧仓库的 `ModSrc/`。同一时间只启用一个桥模组即可。
+> ⚠️ 这里的改动做在**新项目自己的模组副本**里（`F:\dshworkspace\terraria-sim\mod\`，建议把命名空间改成 `TerrariaRLSimBridge`、`build.txt` 里的内部名同步改掉，生成 `TerrariaRLSimBridge.tmod`），不要动旧仓库的 `ModSrc/`。同一时间只启用一个桥模组即可。
 
 新增 `record` 命令（或 `record_start` / `record_stop`）：
 
@@ -472,10 +472,10 @@ data/recordings/           # gitignore：*.jsonl + meta.json
 
 ### 13.1 开工前必须确认
 
-- [ ] 新项目目录已就位：`F:\terraria-sim\`（建议 `git clone https://github.com/Youshuizhikon/terraria-rl F:\terraria-sim`）
+- [ ] 新项目目录已就位：`F:\dshworkspace\terraria-sim\`（建议 `git clone https://github.com/Youshuizhikon/terraria-rl F:\dshworkspace\terraria-sim`）
 - [ ] `PROVENANCE.md` 已创建，记录：复制自旧仓库 `4f449e3`（或之后的 commit）
 - [ ] 复制过来的 `obs.py` / `protocol.py` / 奖励函数能导入并给出 108 维观测（可先在**新项目**里跑一个离线 smoke）
-- [ ] 新项目模组副本能构建（`F:\terraria-sim\mod\`，`dotnet build` 通过；构建需要 tModLoader 关闭）
+- [ ] 新项目模组副本能构建（`F:\dshworkspace\terraria-sim\mod\`，`dotnet build` 通过；构建需要 tModLoader 关闭）
 - [ ] 已用 `scripts\profile_switch.cmd -Mode train` 之外的方式确认：**只启用新模组**（旧 `TerrariaRLBridge` 停用），避免两个桥同时监听端口
 - [ ] 新建分支：`git checkout -b sim`（在**新项目**仓库里，不是旧仓库）
 
@@ -530,7 +530,7 @@ Phase: __   日期: __
 
 | 用途 | 旧项目（只读） | 新项目（F 盘） |
 |---|---|---|
-| 根目录 | `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` | `F:\terraria-sim\` |
+| 根目录 | `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` | `F:\dshworkspace\terraria-sim\` |
 | 观测/协议/奖励（复制源） | `python\terraria_rl\{obs,protocol,env}.py` | `python\terraria_rl\`（副本）+ `sim\rewards.py` |
 | 模组 | `ModSrc\TerrariaRLBridge\` | `mod\`（改命名空间，加 `record`） |
 | 最佳真机模型（参考基线） | `checkpoints\r10\ppo_skeletron_final.zip` | 复制到 `checkpoints\ref\` 用于对照 |
@@ -540,4 +540,4 @@ Phase: __   日期: __
 | 模拟器训练产物 | — | `checkpoints\sim\` |
 | 来源登记 | — | `PROVENANCE.md` |
 
-**判断规则**：任何写操作只允许发生在 `F:\terraria-sim\` 下；对 `C:\...\terraria-rl` 只有读权限（本项目范围内）。
+**判断规则**：任何写操作只允许发生在 `F:\dshworkspace\terraria-sim\` 下；对 `C:\...\terraria-rl` 只有读权限（本项目范围内）。

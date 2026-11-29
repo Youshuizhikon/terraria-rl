@@ -59,7 +59,7 @@ terraria-rl/
 │   ├── TRAINING_JOURNAL.md      # 全部轮次的过程、踩坑与结论（推荐先读）
 │   ├── RESULTS.md               # 环境探测 / 构建 / 测试等验证记录
 │   ├── training_report.html     # 一张图看全部训练数据（内联 SVG，离线可看）
-│   └── SIMULATOR_PLAN.md        # 模拟器阶段交接文档（新项目在 F: 盘独立执行，本仓库只参考）
+│   └── SIMULATOR_PLAN.md        # 模拟器阶段交接文档（新项目在 `F:\dshworkspace\terraria-sim` 独立执行，本仓库只读参考）
 └── checkpoints/                 # 模型、TensorBoard、回合 CSV
 ```
 
