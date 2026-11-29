@@ -399,6 +399,7 @@ data/recordings/           # gitignore：*.jsonl + meta.json
 
 1. 导出策略（SB3 zip）。用 `train_ppo.py --warm-start <sim_zip> --old-obs-dim 108` 进真机（维度相同，可直接 resume；若改过维度用 warm-start 展开）。
 2. 真机满难度跑 **30 局采样 + 30 局确定性**，记录胜率/伤害/拆手（用 `evaluate.py`）。
+   **必须传 `--max-episode-steps 9000 --time-limit-ticks 9000`**：`evaluate.py` 的函数默认只有 1000 步（33.3s），而 r10 的胜局在 1,076–1,324 步（35.9–44.1s），默认值会把所有胜局截断成 0%。（新项目会话已验证：正确 horizon 下 r10 采样出现 2 局胜利，1,162/1,188 步。）
 3. 若 &lt; 50%：录 10 局真机失败轨迹做 trace replay，找 mismatch（大概率是物理/命中盒/延迟）→ 回 Phase 1 修参数 → 重训（或 sim 中重训 + 真机 20–50k 步 PPO 微调）。
 4. 迭代至门禁。
 
@@ -408,6 +409,8 @@ data/recordings/           # gitignore：*.jsonl + meta.json
 - 若时间紧，可先交 68 箭伤版本（与 r10 同口径），再迭代到 34
 
 ### 8.4 注意
+
+- 评测 horizon 与训练一致（`--max-episode-steps 9000 --time-limit-ticks 9000`），否则 36–44 秒的胜局会被 33 秒的默认上限截断（见 §10 已知坑）。
 
 - 真机微调不能太长（20–50k 步 ≈ 10–30 分钟），否则会把模拟器策略"带歪"
 - 每次真机评测都要记录 24–30 局，避免 r10 那种"训练内 16.2% vs 独立 0/12"的口径混乱
@@ -439,6 +442,7 @@ data/recordings/           # gitignore：*.jsonl + meta.json
 | 训练退化 | 同难度续训 20 万步变差（我们 r4/r6 实测） | 用自适应课程、每 2 万步按评测选模型 |
 | 确定性塌缩 | argmax 比采样差很多（我们 r10 实测） | 双口径评测，部署用采样 |
 | 评估口径 | 训练内胜率误导 | 固定难度 + ≥30 局 + 写明口径 |
+| **评测截断** | 默认 `max_episode_steps=1000`（33s）会吃掉 36–44s 的胜局 → 假 0% 胜率 | 显式传 `--max-episode-steps 9000 --time-limit-ticks 9000`；不要依赖函数默认值 |
 
 ---
 

@@ -133,10 +133,13 @@ python -m terraria_rl.train_ppo --steps 200000 --adaptive-hp --adaptive-hp-start
 ```powershell
 .\scripts\train.cmd -Steps 200000 -Resume checkpoints\ppo_final.zip -Curriculum
 .\scripts\eval.cmd -Model checkpoints\r10\ppo_skeletron_final.zip -Episodes 20
-# 采样口径（训练时的策略行为）：加 --no-deterministic
+# 采样口径（训练时的策略行为）：直接调用时加 --no-deterministic
+#                                    以及 --max-episode-steps 9000 --time-limit-ticks 9000
 ```
 
 `evaluate.py` 报告：胜率、平均回报、平均回合长度、平均伤害、拆手数。
+
+> ⚠️ **评测 horizon 必须显式设置**：`evaluate.py` 的**函数默认** `max_episode_steps=1000`（≈33.3s），而 r10 的胜局要 **1,076–1,324 步（35.9–44.1s）**。用默认值评测会在击杀前截断，**胜率恒为 0**。命令行/脚本评测请带 `--max-episode-steps 9000 --time-limit-ticks 9000`（与训练一致）。
 
 > **评测必须区分两种口径**：默认 `--deterministic`（argmax）与 `--no-deterministic`（采样）。本项目实测差距极大：r10 的确定性策略 12 局 0 胜、平均 15.2 秒；采样 12 局 0 胜，但平均打到 59% 血量、最好一局 96%。报告胜率时一定写明口径与局数（至少 30 局才有统计意义）。
 
