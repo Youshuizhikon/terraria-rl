@@ -7,19 +7,67 @@
 
 ---
 
-## 0. 怎么用这份文档（新会话开场指令）
+## 0. 项目边界与目录（先读这一节）
 
-新会话可以直接这样开始：
+### 0.1 两个项目相互独立
 
-> 读 `docs/SIMULATOR_PLAN.md`，从 Phase 0 开始执行。仓库在 `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl`（或 `git clone https://github.com/Youshuizhikon/terraria-rl`）。先做 Phase 0 的 `record` 命令和 trace 数据格式，不要动真机训练管线（`python/terraria_rl/` 现有逻辑、`checkpoints/`）。
+| | **旧项目（参考，冻结）** | **新项目（本计划执行地）** |
+|---|---|---|
+| 位置 | `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` | **`F:\terraria-sim\`**（F 盘；若实际目录不同，请全文替换） |
+| 远端 | https://github.com/Youshuizhikon/terraria-rl | 独立新仓库（可稍后创建），**不向旧仓库推送** |
+| 状态 | **只读参考**：真机管线 + 14 轮训练 + 报告已固化并公开 | 活跃开发（模拟器阶段） |
+| 可以做什么 | 读代码/文档/数据；把需要的文件**复制**出来 | 任意修改 |
+| 不可以做什么 | **不改代码、不改文档、不改 checkpoints、不 build、不提交、不 push** | — |
 
-**硬约束（不要违反）**：
+**为什么要分开**：旧项目是可复现的 benchmark（真机 30Hz 管线 + r10 模型 + 报告）。模拟器阶段要改模组（加 `record`、可能扩展协议），如果直接在旧仓库做，会破坏这份可复现性。所以新项目**复制**旧项目的必要部分到 F 盘，独立演进。
 
-1. **不要修改现有真机管线**的协议语义、观测布局、奖励公式——模拟器必须复用它们（`obs.py` / `env.py` / `protocol.py`），而不是另写一套。
-2. 所有模拟器代码放新目录 `sim/`（Python 包），脚本放 `scripts/sim_*.cmd`，不要往 `python/terraria_rl/` 里堆。
-3. 数据录制文件放 `data/recordings/`（已 gitignore），不要提交大文件。
-4. 每个 Phase 有**门禁**，不过门禁不进入下一阶段（见各章）。
-5. 真机评测是**唯一验收标准**；模拟器内指标只用于调试。
+### 0.2 路径约定
+
+- 新项目根目录：`F:\terraria-sim\`（本文所有相对路径都相对它）
+- 复制来源：旧仓库，或直接 `git clone https://github.com/Youshuizhikon/terraria-rl F:\terraria-sim`
+- 运行时数据：`F:\terraria-sim\data\recordings\`（**不入库**，已 gitignore）
+- 游戏侧路径与盘符无关：tModLoader 仍读 `%USERPROFILE%\Documents\My Games\Terraria\tModLoader\`
+
+### 0.3 新项目目录结构（建议）
+
+```
+F:\terraria-sim\
+├── README.md
+├── PROVENANCE.md          # 每个复制文件的来源 commit 与改动说明（必须维护）
+├── docs\                  # 复制 PROTOCOL.md / TRAINING.md / SIMULATOR_PLAN.md；新增 sim_calibration.md
+├── python\terraria_rl\    # 复制 obs.py / protocol.py / env.py（奖励部分）等"共享语义"副本
+├── mod\                   # 复制 ModSrc/TerrariaRLBridge，改命名空间 + 加 record 命令
+├── sim\                   # 新代码主体（见 §3.1）
+├── scripts\               # sim_record / sim_calibrate / sim_replay / sim_train / sim_eval
+├── data\recordings\       # 录制数据（gitignore）
+└── checkpoints\sim\       # 模拟器训练产物
+```
+
+### 0.4 复用旧项目代码的方式：**复制，不修改**
+
+- **必须复制**：
+  - `python/terraria_rl/obs.py`（108 维观测；模拟器必须产出同样布局）
+  - `python/terraria_rl/protocol.py`（state schema / 校验）
+  - `python/terraria_rl/env.py` 中的奖励函数（建议抽成 `sim/rewards.py`，两边语义一致）
+  - `ModSrc/TerrariaRLBridge/**`（作为新项目模组的起点）
+- 复制后在 `PROVENANCE.md` 写明：来源仓库 / commit / 文件 / 是否改动。旧项目当前 commit 为 `4f449e3`（以此为准）。
+- 复制后**允许在新项目里改**，但必须：
+  1. 在 `PROVENANCE.md` 登记差异；
+  2. 保持**观测 108 维布局、动作语义、奖励公式**与旧项目一致（否则真机评测不可比）。
+- 若发现旧项目的 bug：**在新项目里修**并记录，不要回去改旧仓库（可以另外提 issue/记在 PROVENANCE）。
+
+### 0.5 新会话开场指令（复制这段）
+
+> 读 `docs/SIMULATOR_PLAN.md`，从 Phase 0 开始执行。新项目根目录 `F:\terraria-sim\`（F 盘，独立项目）。旧项目 `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` 与 https://github.com/Youshuizhikon/terraria-rl 只作为**只读参考**：可以读、可以复制文件，但**不要修改、不要构建、不要提交旧项目**。先做 Phase 0 的 record 命令与 trace 数据格式；每个 Phase 通过门禁后再进入下一阶段。
+
+### 0.6 硬约束（不要违反）
+
+1. **旧项目只读**（见 §0.1）：不改、不 build、不 commit、不 push。
+2. 模拟器代码全部在新项目（`sim/`、`mod/` 副本），不要在运行时跨盘 import 旧项目。
+3. 录制数据放 `data/recordings/`，不入库。
+4. 每个 Phase 有门禁，不过门禁不进入下一阶段。
+5. **真机评测是唯一验收标准**（游戏在旧机器上跑，与项目放哪块盘无关）。
+6. 所有复制/改动登记到 `PROVENANCE.md`。
 
 ---
 
@@ -73,6 +121,8 @@
 ## 2. 现有资产清单
 
 ### 2.1 关键文件
+
+> 下表列的是**旧项目（只读参考）**里的文件；新项目按 §0.4 **复制**需要的部分到 `F:\terraria-sim\`，并在 `PROVENANCE.md` 登记。
 
 | 文件 | 作用 | 模拟器阶段要不要改 |
 |---|---|---|
@@ -185,6 +235,8 @@ data/recordings/           # gitignore：*.jsonl + meta.json
 拿到真实战斗的 **tick 级轨迹**，用于 (a) 参数拟合，(b) trace replay 校验。
 
 ### 4.2 模组改动（`RlSession.cs`）
+
+> ⚠️ 这里的改动做在**新项目自己的模组副本**里（`F:\terraria-sim\mod\`，建议把命名空间改成 `TerrariaRLSimBridge`、`build.txt` 里的内部名同步改掉，生成 `TerrariaRLSimBridge.tmod`），不要动旧仓库的 `ModSrc/`。同一时间只启用一个桥模组即可。
 
 新增 `record` 命令（或 `record_start` / `record_stop`）：
 
@@ -420,12 +472,16 @@ data/recordings/           # gitignore：*.jsonl + meta.json
 
 ### 13.1 开工前必须确认
 
-- [ ] 仓库最新：`git pull`（public：https://github.com/Youshuizhikon/terraria-rl）
-- [ ] 跑通现有测试：`cd python && python -m pytest -q`（应 51 passed）
-- [ ] 确认 `checkpoints/r10/ppo_skeletron_final.zip` 可加载（用 `evaluate.py --mock` 或读 zip）
-- [ ] 新建分支：`git checkout -b sim`
+- [ ] 新项目目录已就位：`F:\terraria-sim\`（建议 `git clone https://github.com/Youshuizhikon/terraria-rl F:\terraria-sim`）
+- [ ] `PROVENANCE.md` 已创建，记录：复制自旧仓库 `4f449e3`（或之后的 commit）
+- [ ] 复制过来的 `obs.py` / `protocol.py` / 奖励函数能导入并给出 108 维观测（可先在**新项目**里跑一个离线 smoke）
+- [ ] 新项目模组副本能构建（`F:\terraria-sim\mod\`，`dotnet build` 通过；构建需要 tModLoader 关闭）
+- [ ] 已用 `scripts\profile_switch.cmd -Mode train` 之外的方式确认：**只启用新模组**（旧 `TerrariaRLBridge` 停用），避免两个桥同时监听端口
+- [ ] 新建分支：`git checkout -b sim`（在**新项目**仓库里，不是旧仓库）
 
 ### 13.2 需要用户配合的事（只有两件）
+
+> 游戏只在旧机器上装（与项目在 C: 还是 F: 无关）；下面两件事都在那台机器上操作。
 
 1. **Phase 0 采集**：开一次游戏（大师世界，模组已装好），用 r10 模型/随机策略各打几局，触发录制
 2. **Phase 4 验收**：开游戏跑真机评测（`scripts\check_game.cmd` → `evaluate.py`），提供 30 局结果
@@ -467,3 +523,21 @@ Phase: __   日期: __
 ---
 
 **文档维护**：本文件是模拟器阶段的唯一入口；每完成一个 Phase 更新 §13.4 的验收记录，并同步 `docs/TRAINING_JOURNAL.md`。
+
+---
+
+## 15. 附录：两项目路径速查
+
+| 用途 | 旧项目（只读） | 新项目（F 盘） |
+|---|---|---|
+| 根目录 | `C:\Users\Lenovo\Documents\deepseek-harness\default-workspace\terraria-rl` | `F:\terraria-sim\` |
+| 观测/协议/奖励（复制源） | `python\terraria_rl\{obs,protocol,env}.py` | `python\terraria_rl\`（副本）+ `sim\rewards.py` |
+| 模组 | `ModSrc\TerrariaRLBridge\` | `mod\`（改命名空间，加 `record`） |
+| 最佳真机模型（参考基线） | `checkpoints\r10\ppo_skeletron_final.zip` | 复制到 `checkpoints\ref\` 用于对照 |
+| 训练日志/报告 | `docs\TRAINING_JOURNAL.md`、`docs\training_report.html` | 只读参考 |
+| 模拟器代码 | — | `sim\` |
+| 录制数据 | — | `data\recordings\` |
+| 模拟器训练产物 | — | `checkpoints\sim\` |
+| 来源登记 | — | `PROVENANCE.md` |
+
+**判断规则**：任何写操作只允许发生在 `F:\terraria-sim\` 下；对 `C:\...\terraria-rl` 只有读权限（本项目范围内）。
